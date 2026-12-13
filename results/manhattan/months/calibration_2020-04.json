@@ -1,0 +1,11 @@
+{
+  "month": "2020-04",
+  "hour": 17,
+  "days": "weekday",
+  "free_mult": 1.4826,
+  "expansion": 21.4384,
+  "target_slowdown": 1.1022,
+  "pairs": 10038,
+  "paths": 30107,
+  "corridors": 181
+}

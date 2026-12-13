@@ -1,0 +1,17 @@
+{
+  "month": "2025-02",
+  "hour": 17,
+  "sensitivity": 4.0,
+  "rho": 3.959880416966019,
+  "method": "ogd",
+  "runner": "hadoop",
+  "deployments": 100,
+  "trips_per_deployment": 100000,
+  "job_seconds": 5638.5,
+  "seconds_per_job": 56.385,
+  "wall_seconds": 5651.9,
+  "gap": 0.0075709271252676295,
+  "eta_rms": 0.15033806342083883,
+  "gap_in_memory": 0.009409487868315632,
+  "eta_rms_in_memory": 0.16548184561699042
+}

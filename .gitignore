@@ -1,0 +1,12 @@
+/core/target/
+/driver/target/
+.DS_Store
+/data/
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.direnv/
+/results/rehearsal/*-quick/

@@ -1,0 +1,11 @@
+{
+  "month": "2024-12",
+  "hour": 17,
+  "days": "weekday",
+  "free_mult": 1.6588,
+  "expansion": 9.4451,
+  "target_slowdown": 2.0138,
+  "pairs": 11514,
+  "paths": 34532,
+  "corridors": 181
+}

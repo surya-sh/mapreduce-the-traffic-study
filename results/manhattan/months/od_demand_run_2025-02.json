@@ -1,0 +1,18 @@
+{
+  "month": "2025-02",
+  "kinds": [
+    "yellow",
+    "fhvhv"
+  ],
+  "runner": "inline",
+  "seconds": 162.7,
+  "trips_read": 22917004,
+  "counters": {
+    "implausible speed": 691,
+    "implausible time or distance": 82661,
+    "kept": 7698730,
+    "not within Manhattan": 14765813,
+    "within one zone": 369109
+  },
+  "rows": 171808
+}

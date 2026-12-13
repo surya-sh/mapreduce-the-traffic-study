@@ -1,0 +1,14 @@
+{
+  "inputs": [
+    "trips"
+  ],
+  "runner": "hadoop",
+  "seconds": 127.8,
+  "trips_read": 10742869,
+  "counters": {
+    "implausible speed": 964,
+    "implausible time or distance": 100481,
+    "kept": 1775825,
+    "not between two Midtown zones": 8865599
+  }
+}

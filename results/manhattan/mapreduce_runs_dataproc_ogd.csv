@@ -1,0 +1,2 @@
+method,runner,deployments,trips_per_deployment,trips_total,job_seconds,seconds_per_job,wall_seconds,gap,eta_rms
+ogd,hadoop,400,100000,40000000,32855.2,82.1381,32910.7,0.00336516,0.0938224

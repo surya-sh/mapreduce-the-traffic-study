@@ -1,0 +1,11 @@
+{
+  "month": "2019-12",
+  "hour": 17,
+  "days": "weekday",
+  "free_mult": 1.5687,
+  "expansion": 6.8197,
+  "target_slowdown": 2.0362,
+  "pairs": 11652,
+  "paths": 34945,
+  "corridors": 181
+}

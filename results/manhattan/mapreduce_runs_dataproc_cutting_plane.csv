@@ -1,0 +1,2 @@
+method,runner,deployments,trips_per_deployment,trips_total,job_seconds,seconds_per_job,wall_seconds,gap,eta_rms
+cutting_plane,hadoop,400,100000,40000000,32497.4,81.2436,32826,0.00242969,0.0711735

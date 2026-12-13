@@ -1,0 +1,17 @@
+{
+  "month": "2019-12",
+  "hour": 17,
+  "sensitivity": 4.0,
+  "rho": 4.268808485638343,
+  "method": "cutting_plane",
+  "runner": "hadoop",
+  "deployments": 100,
+  "trips_per_deployment": 100000,
+  "job_seconds": 6380.5,
+  "seconds_per_job": 63.805,
+  "wall_seconds": 6673.5,
+  "gap": 0.21821621159702248,
+  "eta_rms": 0.6739556218040045,
+  "gap_in_memory": 0.21573656788771703,
+  "eta_rms_in_memory": 0.6716087356639528
+}

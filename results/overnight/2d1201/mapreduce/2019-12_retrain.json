@@ -1,0 +1,17 @@
+{
+  "month": "2019-12",
+  "hour": 17,
+  "sensitivity": 4.0,
+  "rho": 4.268808485638343,
+  "method": "retrain",
+  "runner": "hadoop",
+  "deployments": 30,
+  "trips_per_deployment": 100000,
+  "job_seconds": 1947.4,
+  "seconds_per_job": 64.914,
+  "wall_seconds": 1951.5,
+  "gap": 2.179181917141488,
+  "eta_rms": 2.087669474385966,
+  "gap_in_memory": 2.1597284762821194,
+  "eta_rms_in_memory": 2.078330328067278
+}

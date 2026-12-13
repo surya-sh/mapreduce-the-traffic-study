@@ -1,0 +1,7 @@
+# Tool settings only: the study is run as modules from the repo root (`python3 -m experiments`).
+[tool.pytest.ini_options]
+testpaths = ["tests/study"]
+
+[tool.ruff]
+indent-width = 4
+extend-exclude = ["core/target", "driver/target"]

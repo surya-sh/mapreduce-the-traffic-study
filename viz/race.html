@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race to stable: OGD and the cutting plane</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Ayu Light, as the deck. Each runner is one month at one peak hour. */
+:root {
+  --bg: #FCFCFC; --panel: #F3F4F5; --line: #E1E3E6; --ink: #3D424D; --soft: #5C6166;
+  --muted: #6B7076; --ogd: #399EE6; --ogd-text: #1F78BF; --cp: #3D424D;
+  --orange: #FA8D3E; --orange-text: #B85E12; --green: #86B300;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, Arial, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 28px max(4vw, 16px) 40px; }
+h1 { font: 700 clamp(28px, 3.6vw, 44px)/1.08 'Space Grotesk', Arial, sans-serif; margin: 0 0 8px; text-wrap: balance; }
+.sub { color: var(--soft); margin: 0 0 20px; max-width: 70ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 14px; }
+.dial { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dial span { color: var(--muted); margin-right: 4px; }
+button { font: 600 15px Inter, Arial, sans-serif; min-height: 44px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button:focus-visible { outline: 3px solid var(--ogd); outline-offset: 2px; }
+.clock { margin-left: auto; font: 700 22px 'Space Grotesk', Arial, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock small { font: 400 15px Inter, Arial, sans-serif; color: var(--muted); }
+.stage { position: relative; height: clamp(340px, 52vh, 520px); background: var(--panel); border-radius: 12px; }
+.stage canvas, .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; margin-top: 20px; }
+.chart { position: relative; height: 240px; }
+.chart h2, .tally h2 { font: 600 17px Inter, Arial, sans-serif; margin: 0 0 6px; }
+.chart .fig { position: relative; height: 200px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { white-space: nowrap; }
+th { vertical-align: bottom; font-size: 14px; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--soft); }
+td.ogd { color: var(--ogd-text); } td.dnf { color: var(--orange-text); }
+.note { color: var(--muted); font-size: 14px; margin-top: 18px; max-width: 90ch; }
+@media (max-width: 760px) { .lower { grid-template-columns: minmax(0, 1fr); } .clock { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Race to stable: OGD slows as drivers react harder; the cutting plane doesn’t</h1>
+<p class="sub">Every bar is one month of Manhattan traffic at a rush hour (8:00 or 17:00). Its bar grows with every deployment and stops when that method has made it stable (a gap of 0.001), so a longer bar took longer. The dial sets how strongly drivers react to the ETA model.</p>
+<div class="bar">
+  <div class="dial" id="dial" role="group" aria-label="Driver sensitivity"><span>Driver sensitivity</span></div>
+  <button id="play" type="button">Pause</button>
+  <div class="clock" aria-live="off"><span id="k">0</span> <small>deployments of <span id="lim">1,800</span></small></div>
+</div>
+<div class="stage" id="stage"><canvas id="cv" aria-label="Race of OGD runners and cutting-plane runners towards stability"></canvas></div>
+<div class="lower">
+  <div class="chart"><h2>Median deployments to stable</h2><div class="fig" id="fig"></div></div>
+  <div class="tally"><h2>Each round</h2>
+    <table id="tab"><thead><tr><th>Sensitivity</th><th>ρ (median)</th><th>OGD median</th><th>OGD did not finish</th><th>Cutting plane median</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+<p class="note" id="note"></p>
+</main>
+<script>
+{
+const D = __DATA__;
+const R = D.rounds;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { ogd: css('--ogd'), cp: css('--cp'), orange: css('--orange'), line: css('--line'), muted: css('--muted'), soft: css('--soft'), ink: css('--ink') };
+const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('en-US');
+// A runner that never became stable counts as slower than every finisher, not as missing.
+const med = a => { if (!a.length) return null; const b = a.map(x => x ?? Infinity).sort((x, y) => x - y); const m = b[Math.floor(b.length / 2)]; return m === Infinity ? null : m; };
+const sLabel = s => (Number.isInteger(s) ? s : s.toFixed(1)).toString();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ROUND_MS = 8000, HOLD_MS = 2600;
+let cur = 0, t0 = performance.now(), playing = !reduce, pausedAt = 0, seen = new Set();
+
+const dial = document.getElementById('dial');
+R.forEach((r, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = sLabel(r.s); b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { go(i); });
+  dial.appendChild(b);
+});
+const chips = [...dial.querySelectorAll('button')];
+const play = document.getElementById('play');
+play.addEventListener('click', () => {
+  playing = !playing;
+  if (playing) t0 = performance.now() - pausedAt; else pausedAt = performance.now() - t0;
+  play.textContent = playing ? 'Pause' : 'Play';
+});
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go((cur + 1) % R.length);
+  if (e.key === 'ArrowLeft') go((cur - 1 + R.length) % R.length);
+});
+function go(i) { cur = i; t0 = performance.now(); pausedAt = 0; if (!playing) pausedAt = reduce ? ROUND_MS : 0; }
+
+// Table and chart grow as rounds are seen.
+const tbody = document.querySelector('#tab tbody');
+function tally() {
+  tbody.innerHTML = R.filter((r, i) => seen.has(i)).map(r => {
+    const o = r.runners.map(x => x.o), c = r.runners.map(x => x.c);
+    const dnf = o.filter(x => x == null).length;
+    return `<tr><td>${sLabel(r.s)}</td><td>${r.rho.toFixed(2)}</td><td class="ogd">${fmt(med(o))}</td><td class="${dnf ? 'dnf' : ''}">${dnf} of ${o.length}</td><td>${fmt(med(c))}</td></tr>`;
+  }).join('');
+  drawChart();
+}
+const fig = document.getElementById('fig');
+function drawChart() {
+  const W = fig.clientWidth, H = fig.clientHeight, L = 52, B = 26, T = 8, Rr = 12;
+  const pts = R.map((r, i) => ({ i, s: r.s, o: med(r.runners.map(x => x.o)), c: med(r.runners.map(x => x.c)) }));
+  const ymax = Math.max(2000, ...R.map(r => r.limit));
+  const lx = Math.log2, xs = R.map(r => lx(r.s)), x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
+  const X = s => L + (x1 === x0 ? 0.5 : (lx(s) - x0) / (x1 - x0)) * (W - L - Rr);
+  const Y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  for (const v of [0, 500, 1000, 1500, 2000].filter(v => v <= ymax)) g += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${C.muted}">${fmt(v)}</text>`;
+  R.forEach(r => g += `<text x="${X(r.s)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="${C.muted}">${sLabel(r.s)}</text>`);
+  const shown = pts.filter(p => seen.has(p.i));
+  const path = k => shown.filter(p => p[k] != null).map((p, j) => `${j ? 'L' : 'M'}${X(p.s).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join(' ');
+  g += `<path d="${path('o')}" fill="none" stroke="${C.ogd}" stroke-width="3"/><path d="${path('c')}" fill="none" stroke="${C.cp}" stroke-width="3"/>`;
+  for (const p of shown) {
+    if (p.o != null) g += `<circle cx="${X(p.s)}" cy="${Y(p.o)}" r="5" fill="${C.ogd}"/>`;
+    if (p.c != null) g += `<circle cx="${X(p.s)}" cy="${Y(p.c)}" r="5" fill="${C.cp}"/>`;
+  }
+  const last = shown[shown.length - 1];
+  if (last && last.o != null) g += `<text x="${Math.min(X(last.s) + 8, W - 60)}" y="${Y(last.o) - 8}" font-size="13" font-weight="600" fill="${css('--ogd-text')}">OGD</text>`;
+  if (last && last.c != null) g += `<text x="${Math.min(X(last.s) + 8, W - 110)}" y="${Y(last.c) - 8}" font-size="13" font-weight="600" fill="${C.ink}">Cutting plane</text>`;
+  fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median deployments to stable against driver sensitivity, for the rounds shown so far">${g}</svg>`;
+}
+
+// The race.
+const stage = document.getElementById('stage'), cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+function size() {
+  const dpr = devicePixelRatio || 1; W = stage.clientWidth; H = stage.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawChart();
+}
+const ro = new ResizeObserver(size); ro.observe(stage); ro.observe(fig);
+
+// Shared clock: every runner's bar grows with the deployments and stops where that
+// month became stable, so a bar's length is how long it took. Sorted, the bars draw
+// each method's finishing times as one shape.
+const X0 = () => (W < 520 ? 14 : 28), X1 = () => W - (W < 520 ? 16 : 28);
+const xOf = (k, lim) => X0() + (k / lim) * (X1() - X0());
+function lane(r, key, top, h, k, name, color) {
+  const x0 = X0(), x1 = X1(), pad = 32;
+  const rs = r.runners.map(x => x[key]).sort((a, b) => (a ?? 1e9) - (b ?? 1e9));
+  const n = rs.length, done = rs.filter(d => d != null && d <= k).length;
+  ctx.font = '600 15px Inter, Arial'; ctx.fillStyle = key === 'o' ? css('--ogd-text') : C.ink; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(name, x0, top + 20);
+  ctx.font = '600 15px Inter, Arial'; ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+  ctx.fillText(`${done} of ${n} stable`, x1, top + 20); ctx.textAlign = 'left';
+  const band = h - pad - 6, end = k >= r.limit, row = band / n;
+  rs.forEach((d, i) => {
+    const y = top + pad + i * row;
+    const stop = d != null ? Math.min(k, d) : k;
+    const fin = d != null && d <= k;
+    ctx.fillStyle = d == null && end ? C.orange : color;
+    ctx.globalAlpha = fin || (d == null && end) ? 0.95 : 0.35;
+    ctx.fillRect(x0, y, xOf(stop, r.limit) - x0, Math.max(1, row - 0.2));
+  });
+  ctx.globalAlpha = 1;
+  const m = med(rs);
+  if (m != null && m <= k) {
+    const xm = xOf(m, r.limit);
+    ctx.fillStyle = C.ink; ctx.fillRect(xm, top + pad - 4, 2, band + 4);
+    ctx.font = '600 13px Inter, Arial'; ctx.fillStyle = C.ink;
+    const label = `median ${fmt(m)}`, tw = ctx.measureText(label).width;
+    ctx.fillText(label, Math.min(xm + 6, x1 - tw), top + pad + band / 2 + 4);
+  }
+  if (end && rs.some(d => d == null)) {
+    ctx.font = '600 13px Inter, Arial'; ctx.fillStyle = css('--orange-text'); ctx.textAlign = 'right';
+    ctx.fillText(`${rs.filter(d => d == null).length} not stable by ${fmt(r.limit)}`, x1, top + pad + band - 4);
+    ctx.textAlign = 'left';
+  }
+}
+function clockLine(k, lim) {
+  const x = xOf(k, lim);
+  ctx.fillStyle = C.orange; ctx.fillRect(x - 1, 30, 2, H - 38);
+  ctx.font = '400 12px Inter, Arial'; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
+  for (const v of [0, 500, 1000, 1500, 2000, 3000, 4000].filter(v => v <= lim)) ctx.fillText(fmt(v), Math.max(X0() + 8, Math.min(xOf(v, lim), X1() - 14)), H - 2);
+  ctx.textAlign = 'left';
+}
+
+function frame(now) {
+  const r = R[cur];
+  const el = playing ? now - t0 : (pausedAt || 0);
+  if (playing && el > ROUND_MS + HOLD_MS) { seen.add(cur); tally(); go((cur + 1) % R.length); }
+  const k = Math.min(r.limit, (Math.min(el, ROUND_MS) / ROUND_MS) * r.limit);
+  if (k >= r.limit && !seen.has(cur)) { seen.add(cur); tally(); }
+  chips.forEach((b, i) => b.setAttribute('aria-pressed', String(i === cur)));
+  document.getElementById('k').textContent = fmt(k);
+  document.getElementById('lim').textContent = fmt(r.limit);
+  ctx.clearRect(0, 0, W, H);
+  const half = (H - 30) / 2;
+  lane(r, 'o', 6, half, k, `OGD mixture · sensitivity ${sLabel(r.s)}, ρ ≈ ${r.rho.toFixed(1)}`, C.ogd);
+  ctx.fillStyle = C.line; ctx.fillRect(0, 6 + half, W, 1);
+  lane(r, 'c', 6 + half + 4, half, k, 'Cutting-plane mixture', C.cp);
+  clockLine(k, r.limit);
+  requestAnimationFrame(frame);
+}
+
+const months = R.flatMap(r => r.runners.map(x => x.m)).sort();
+document.getElementById('note').textContent =
+  `Runners: ${R[0] ? R[0].runners.length : 0} per round, each month from ${months[0]} to ${months[months.length - 1]} at 8:00 and 17:00. ` +
+  `Stable: a gap of at most 0.001 under exact response. A runner still short at the run's deployment limit did not finish (orange). ` +
+  `A bar stops at the deployment where that month became stable. ` +
+  `Source: ${Object.entries(D.commits).map(([run, c]) => `run ${run} (commit ${c})`).join(', ')}, deployments_to_target.csv.`;
+if (reduce) { playing = false; pausedAt = ROUND_MS; play.textContent = 'Play'; R.forEach((r, i) => seen.add(i)); tally(); }
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

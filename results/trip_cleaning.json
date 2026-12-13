@@ -1,0 +1,16 @@
+{
+  "inputs": [
+    "yellow_2026-07.tsv",
+    "yellow_2026-08.tsv",
+    "yellow_2026-09.tsv"
+  ],
+  "runner": "inline",
+  "seconds": 62.1,
+  "trips_read": 10742869,
+  "counters": {
+    "implausible speed": 964,
+    "implausible time or distance": 100481,
+    "kept": 1775825,
+    "not between two Midtown zones": 8865599
+  }
+}

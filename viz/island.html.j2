@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="{{ maplibre }}.css">
+<script src="{{ maplibre }}.js"></script>
+<style>
+  :root { --panel: rgba(18, 20, 24, 0.9); --text: #e8e8e8; --muted: #9aa0aa; }
+  html, body { margin: 0; height: 100%; background: #0c0d10; color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .maps { position: absolute; inset: 0 0 132px 0; display: flex; gap: 2px; }
+  .map { position: relative; flex: 1; min-width: 0; }
+  .label { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px;
+    padding: 6px 10px; border-radius: 8px; background: var(--panel); pointer-events: none; }
+  .label b { display: block; }
+  .label span { font-size: 12px; color: #c4c8d0; font-variant-numeric: tabular-nums; }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; box-sizing: border-box;
+    padding: 10px 16px; background: #14161a; border-top: 1px solid #23262c;
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px 24px; }
+  .panel h1 { font-size: 14px; margin: 0; font-weight: 600; grid-column: 1 / -1; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; min-width: 150px; }
+  button { border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer;
+    background: #3a3f47; color: #fff; font: inherit; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: #9aa4b2; }
+  .views { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .views button { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px #3a3f47; }
+  .views button[aria-pressed=true] { background: #e8e8e8; color: #14161a; box-shadow: none; }
+  .ramp { margin-top: 6px; height: 8px; border-radius: 4px; }
+  .ramp-labels { position: relative; height: 16px; font-size: 11px; color: var(--muted); }
+  .ramp-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ramp-labels span:first-child { transform: none; }
+  .ramp-labels span:last-child { transform: translateX(-100%); }
+  .note { font-size: 11px; color: var(--muted); }
+  .status { font-size: 12px; color: #fee08b; }
+  .status:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="maps">
+  {% for k in range(4) %}<div class="map" id="map-{{ k }}"><div class="label"><b></b><span></span></div></div>{% endfor %}
+</div>
+<div class="panel">
+  <h1>{{ title }}</h1>
+  <div>
+    <div class="row">
+      <span class="clock" id="clock"></span>
+      <button id="play">Pause</button>
+      <input id="slider" type="range" min="0" value="0" step="any">
+    </div>
+    <div class="note">{{ note }} Map tiles: OpenFreeMap, OpenMapTiles; road data © OpenStreetMap contributors.</div>
+  </div>
+  <div>
+    <div class="views" id="views"><span>Color roads by</span></div>
+    <div class="ramp" id="ramp"></div>
+    <div class="ramp-labels" id="ramp-labels"><span></span><span></span><span></span></div>
+    <div class="status" id="status">Loading the map…</div>
+  </div>
+</div>
+<script>
+const problems = [];
+const report = (t) => { if (!problems.includes(t)) problems.push(t); document.getElementById("status").textContent = problems.join(" · "); };
+window.addEventListener("error", (e) => report(`Error: ${e.message}`));
+window.addEventListener("unhandledrejection", (e) => report(`Error: ${e.reason?.message ?? e.reason}`));
+
+const data = {{ data_json }};
+const framesPerSecond = {{ fps }};
+// Each view: its ramp's colors and where they sit on the 0..1 level, with a label at each stop.
+// ETA levels are relative error over {{ error_scale }}, so 20% off sits at {{ 0.2 / error_scale }}.
+const traffic = [[26, 152, 80], [254, 224, 139], [215, 48, 39]];
+const views = [
+  { name: "ETA error", key: "eta", labels: ["ETA right", "20% off", "{{ (error_scale * 100) | round | int }}%+ off"],
+    stops: [0, {{ 0.2 / error_scale }}, 1], ramp: traffic },
+  { name: "Congestion", key: "jam", labels: ["Free flow", "Slow", "Jammed"],
+    stops: [0, 0.5, 1], ramp: traffic },
+];
+let view = views[0];
+const css = (c) => `rgb(${c.join(",")})`;
+// A packed frame: one character per corridor ("eta") or per link ("jam"), '0' = 0 to 'o' = 1.
+const level = (packed, k) => (packed.charCodeAt(k) - 48) / 63;
+const colorRule = () => ["interpolate", ["linear"], ["coalesce", ["feature-state", "v"], 0],
+  ...view.ramp.flatMap((c, k) => [view.stops[k], css(c)])];
+
+const slider = document.getElementById("slider");
+slider.max = data.frames.length - 1;
+const labels = [...document.querySelectorAll(".label")];
+data.runs.forEach((run, r) => (labels[r].querySelector("b").textContent = run.title));
+
+const links = Promise.resolve({{ links_json }});
+const ready = data.runs.map(() => false);
+const shownFrame = data.runs.map(() => -1);
+// Manhattan's grid leans 29 degrees east of north: turn it upright.
+const maps = data.runs.map((_, r) => {
+  const map = new maplibregl.Map({
+    container: `map-${r}`, style: "{{ style }}", center: [-73.9712, 40.7831], zoom: 11, bearing: 29,
+    attributionControl: false, preserveDrawingBuffer: true,
+  });
+  map.on("error", (e) => report(`Map ${r + 1}: ${e.error?.message ?? e}`));
+  map.on("load", async () => {
+    const box = map.getContainer();
+    map.fitBounds([[-74.0195, 40.7005], [-73.9065, 40.8785]], { bearing: 29, padding: { top: 56, bottom: 4, left: 4, right: 4 }, animate: false });
+    // fitBounds sizes the unrotated box; the upright island is narrower, so zoom in a little.
+    map.setZoom(map.getZoom() + 0.45);
+    const layers = map.getStyle().layers;
+    const firstSymbol = layers.find((l) => l.type === "symbol")?.id;
+    map.addSource("links", { type: "geojson", data: await links, promoteId: "i" });
+    map.addLayer({ id: "links", type: "line", source: "links",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": colorRule(), "line-opacity": 0.95,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", ["==", ["get", "m"], 1], 1.6, 0.7],
+          14, ["case", ["==", ["get", "m"], 1], 5, 2.5], 17, ["case", ["==", ["get", "m"], 1], 14, 8]] } }, firstSymbol);
+    ready[r] = true;
+    if (ready.every(Boolean) && !problems.length) document.getElementById("status").textContent = "";
+    document.body.dataset.ready = ready.filter(Boolean).length;
+    shownFrame[r] = -1;
+    draw();
+  });
+  return map;
+});
+let syncing = false;
+maps.forEach((map) => map.on("move", () => {
+  if (syncing) return; syncing = true;
+  const v = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+  maps.forEach((o) => o !== map && o.jumpTo(v));
+  syncing = false;
+}));
+
+let position = 0, playing = true, last = null;
+function draw() {
+  const f = Math.round(position);
+  document.getElementById("clock").textContent = data.frames[f];
+  slider.value = position;
+  data.runs.forEach((run, r) => {
+    labels[r].querySelector("span").textContent = run.captions[f];
+    if (!ready[r] || shownFrame[r] === `${view.key}:${f}`) return;
+    shownFrame[r] = `${view.key}:${f}`;
+    const packed = run[view.key][f];
+    const n = data.corridorOf.length;
+    for (let i = 0; i < n; i++) {
+      const v = view.key === "eta" ? level(packed, data.corridorOf[i]) : level(packed, i);
+      maps[r].setFeatureState({ source: "links", id: i }, { v });
+    }
+  });
+}
+function show(v) {
+  view = v;
+  buttons.forEach((b, k) => b.setAttribute("aria-pressed", views[k] === v));
+  document.getElementById("ramp").style.background =
+    `linear-gradient(90deg, ${v.ramp.map((c, k) => `${css(c)} ${v.stops[k] * 100}%`).join(", ")})`;
+  [...document.getElementById("ramp-labels").children].forEach((s, k) => {
+    s.textContent = v.labels[k];
+    s.style.left = `${v.stops[k] * 100}%`;
+  });
+  maps.forEach((m, r) => ready[r] && m.setPaintProperty("links", "line-color", colorRule()));
+  draw();
+}
+const buttons = views.map((v) => {
+  const b = document.createElement("button"); b.textContent = v.name;
+  b.addEventListener("click", () => show(v)); document.getElementById("views").append(b); return b;
+});
+function tick(t) {
+  if (playing && last !== null) {
+    position = (position + ((t - last) / 1000) * framesPerSecond) % (data.frames.length - 1);
+    draw();
+  }
+  last = t; requestAnimationFrame(tick);
+}
+const play = document.getElementById("play");
+play.addEventListener("click", () => { playing = !playing; play.textContent = playing ? "Pause" : "Play"; });
+slider.addEventListener("input", () => { position = parseFloat(slider.value); draw(); });
+window.demo = { data, maps, show, ready };
+show(view);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

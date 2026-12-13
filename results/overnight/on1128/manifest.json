@@ -1,0 +1,146 @@
+{
+  "run_id": "on1128",
+  "started": "2026-11-28T22:33:46+00:00",
+  "commit": "b81018b954cb7fb78a21d9091e3e04dc0efa37ae",
+  "machine": {
+    "platform": "Linux-6.1.0-52-cloud-amd64-x86_64-with-glibc2.36",
+    "cpus": 32,
+    "python": "3.11.14"
+  },
+  "stage_seconds": {
+    "demand": 3191.1,
+    "calibrate": 3152.3,
+    "mapreduce": 19349.3,
+    "grid": 10105.7
+  },
+  "settings": {
+    "months": [
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12"
+    ],
+    "hours": [
+      3,
+      8,
+      17
+    ],
+    "sensitivities": [
+      1.0,
+      4.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "derandomize": [
+      1.0,
+      4.0,
+      16.0
+    ],
+    "trips_per_deployment": 100000,
+    "grid_limit": 36,
+    "grid_parallel": 3,
+    "mapreduce_parallel": 6,
+    "grid_deployments_override": null,
+    "mapreduce_months": [
+      "2024-06",
+      "2024-12",
+      "2025-02",
+      "2025-06"
+    ],
+    "mapreduce": {
+      "hour": 17,
+      "sensitivity": 4.0,
+      "deployments": {
+        "retrain": 30,
+        "ogd": 100,
+        "cutting_plane": 100
+      }
+    }
+  },
+  "inputs_sha256": {
+    "results/manhattan/months/od_demand_2024-01.csv.gz": "a578336d20808e9772d237d98ac06bcb15986eb9df300e7ff95831fbfe5f997d",
+    "results/manhattan/months/od_demand_2024-02.csv.gz": "5dd3ddbba0d4f32f13b9e290b6e1094bac26269b83420a13a5bbf91b0842bf3e",
+    "results/manhattan/months/od_demand_2024-03.csv.gz": "ce50cc2f9902a8b26316d5d53ebe03c63776e41110913f1a9bf420854e6dc4df",
+    "results/manhattan/months/od_demand_2024-04.csv.gz": "4a8e1611f445d4be431d8c07911291fa2a54c434dd7140007c8d7bf8af221dfd",
+    "results/manhattan/months/od_demand_2024-05.csv.gz": "d773c9190733cc1fe561a33f49fececa144ac2475cbdfbf2586c63122af86f1e",
+    "results/manhattan/months/od_demand_2024-06.csv.gz": "5287433c8596c64b9bdeb8c42d4b6e4d954ca032b9176488de39bf93f69f62ac",
+    "results/manhattan/months/od_demand_2024-07.csv.gz": "5e1fb9851d389235c10d81506d1d9fb6f9c6b5b28477512bb0200b313f1c4e77",
+    "results/manhattan/months/od_demand_2024-08.csv.gz": "4ef034f6b56a8a06d99c05843e723d2e6bdfb7c9cd34ad949b6385e2fd5280e1",
+    "results/manhattan/months/od_demand_2024-09.csv.gz": "3b4b0da03787646f6f99773d47ec7ad0e9fbfa948821266f17c0d8efe545994a",
+    "results/manhattan/months/od_demand_2024-10.csv.gz": "3079d3a036186fbb13748738ff4ffac06889a108ca9b6920e9cd1883018673c1",
+    "results/manhattan/months/od_demand_2024-11.csv.gz": "bd2cfdfe702e62d65e7e4efa2dbff3a218cdcfa84a1bae361223f78b3b040b10",
+    "results/manhattan/months/od_demand_2024-12.csv.gz": "0ab4e554d20868e137792134aa90c3abc8124540675a9fb27084e58e4f9bab3a",
+    "results/manhattan/months/od_demand_2025-01.csv.gz": "3ccbc430106699a619fcae944816b901c7db2c120710e22a1b09dbd089bea857",
+    "results/manhattan/months/od_demand_2025-02.csv.gz": "f66e1944a1fb46e8231a2f3e9533837ce07c642f4026f5e99e64b5fe451ae8d3",
+    "results/manhattan/months/od_demand_2025-03.csv.gz": "5cd1a4ab086128ce1a2b9cd629354323e844b86d8b61bc753e7c69777f7aa5f4",
+    "results/manhattan/months/od_demand_2025-04.csv.gz": "091593c524ef92f94829938947f844e0a038a8c14a4414d1b501687069be7933",
+    "results/manhattan/months/od_demand_2025-05.csv.gz": "cacb4f4d7eaab08f5073327f0d489fbf82243400b4e1298a8e922d00991c6511",
+    "results/manhattan/months/od_demand_2025-06.csv.gz": "50ed255693075cda83b1ad976b65811371ebe43b2050be41847eac38c0e1e3c1",
+    "results/manhattan/months/od_demand_2025-07.csv.gz": "e13e889eccd1b9715b9b8711a6b48333d3a55f75e9058407df91e7be6a238e60",
+    "results/manhattan/months/od_demand_2025-08.csv.gz": "f48ca4f4ddd4eb0e1dbb9f8edaf8ce74dcd8eb18d748ebf8130d196d66b39013",
+    "results/manhattan/months/od_demand_2025-09.csv.gz": "7d9c7bdf3e29a824246accab07078f2884a0315485ee104e85800c40810a2d31",
+    "results/manhattan/months/od_demand_2025-10.csv.gz": "ec2014928688006f3e3f8816786e462773ba9ddf3fbb697de1f94699a1081115",
+    "results/manhattan/months/od_demand_2025-11.csv.gz": "9bee3a590cf5cf45e69edeb9d6144b490f7298165fe2c470ff7791358ef09c38",
+    "results/manhattan/months/od_demand_2025-12.csv.gz": "29d45945b4c0c84a3c90a7fa45cdccfc2366336946ffcbc5a50cc4d35b914458"
+  },
+  "finished": "2026-11-29T23:57:44+00:00",
+  "mapreduce": {
+    "runs": 12,
+    "failed": []
+  },
+  "grid": {
+    "months": [
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12"
+    ],
+    "failed_months": [],
+    "skipped_months": [],
+    "rows": 175824,
+    "seconds": 10105.7
+  }
+}

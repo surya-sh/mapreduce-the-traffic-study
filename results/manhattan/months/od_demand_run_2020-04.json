@@ -1,0 +1,22 @@
+{
+  "month": "2020-04",
+  "kinds": [
+    "yellow",
+    "fhvhv"
+  ],
+  "inputs": [
+    "hdfs:///user/sv3319_nyu_edu/traffic/history/yellow/yellow_2020-04.tsv.gz",
+    "hdfs:///user/sv3319_nyu_edu/traffic/history/fhvhv/fhvhv_2020-04.tsv.gz"
+  ],
+  "runner": "hadoop",
+  "seconds": 152.7,
+  "trips_read": 4550982,
+  "counters": {
+    "implausible speed": 44,
+    "implausible time or distance": 2631,
+    "kept": 791272,
+    "not within Manhattan": 3702387,
+    "within one zone": 54648
+  },
+  "rows": 115469
+}

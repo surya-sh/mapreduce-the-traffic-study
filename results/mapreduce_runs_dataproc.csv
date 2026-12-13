@@ -1,0 +1,4 @@
+method,runner,deployments,trips_per_deployment,trips_total,job_seconds,seconds_per_job,wall_seconds,gap,eta_rms
+retrain,hadoop,3,100000,300000,263.949,87.9831,264.268,261,
+ogd,hadoop,3,100000,300000,256.558,85.5193,256.882,20.2,
+cutting_plane,hadoop,3,100000,300000,270.31,90.1035,270.946,188,

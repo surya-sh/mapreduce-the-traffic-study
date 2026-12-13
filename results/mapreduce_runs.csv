@@ -1,0 +1,4 @@
+method,runner,deployments,trips_per_deployment,trips_total,job_seconds,seconds_per_job,wall_seconds,gap,eta_rms
+retrain,inline,30,100000,3000000,13.525,0.450835,14.4477,2669.61,73.07
+ogd,inline,300,100000,30000000,133.926,0.446422,142.988,0.209332,0.91129
+cutting_plane,inline,300,100000,30000000,135.171,0.450569,144.335,0.030773,0.33745

@@ -1,0 +1,10 @@
+{
+  "hour": 17,
+  "days": "weekday",
+  "free_mult": 1.5742,
+  "expansion": 20.0666,
+  "target_slowdown": 1.8061,
+  "pairs": 10557,
+  "paths": 31666,
+  "corridors": 181
+}

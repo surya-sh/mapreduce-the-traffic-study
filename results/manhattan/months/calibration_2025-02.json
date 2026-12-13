@@ -1,0 +1,11 @@
+{
+  "month": "2025-02",
+  "hour": 17,
+  "days": "weekday",
+  "free_mult": 1.6782,
+  "expansion": 7.4403,
+  "target_slowdown": 1.5859,
+  "pairs": 11577,
+  "paths": 34722,
+  "corridors": 181
+}

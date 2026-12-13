@@ -1,0 +1,128 @@
+{
+  "run_id": "20261128T211359Z",
+  "started": "2026-11-28T21:13:59+00:00",
+  "commit": "868f580b842387ffb132f397652e08a98e5eff5c",
+  "dirty": false,
+  "settings": {
+    "engine": "yarn",
+    "workers": 16,
+    "months": [
+      "2024-12",
+      "2025-02"
+    ],
+    "hours": [
+      3,
+      8,
+      17
+    ],
+    "sensitivities": [
+      1.0,
+      4.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "derandomize": [
+      1.0,
+      4.0,
+      16.0
+    ],
+    "trips_per_deployment": 100000,
+    "deployments": {
+      "sampled": 1500,
+      "exact": 1800
+    },
+    "mapreduce": {
+      "hour": 17,
+      "sensitivity": 4.0,
+      "deployments": {
+        "retrain": 30,
+        "ogd": 100,
+        "cutting_plane": 100
+      }
+    },
+    "quick": false
+  },
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpus": 18,
+    "python": "3.13.15",
+    "numpy": "2.4.4"
+  },
+  "spec_sha256": {
+    "lakefile.toml": "613df77c5620581a1ebbd38ef7704c6ecdd4d977a8ad0b47bb4e56763420c589",
+    "spec/SPEC.md": "73f167cc2e8ae61adcad6202583c1064d9380e699f9e701b39feb4dd9f352135",
+    "spec/Spec.lean": "28656eb89ffa41fc9e3a95467b709aaf50e5fff7ab17cb05cbf0852d1805dd7d",
+    "spec/Spec/Environment.lean": "0e36046e6f06fa8736fe1dc9ce9928d0b7f60f9f3e195c70f3c348e302f498f2",
+    "spec/Spec/Algorithm.lean": "fb480aafb8e3fbae2f4d03ba11e656f50f34838b4d4794e542630b9ce42acec0",
+    "spec/Spec/Theorems.lean": "42dfaaabf327f0d60b0b7dbca7d5b72223e3bd6c6c558cec473e96082e7d5fb6",
+    "spec/Spec/V2.lean": "281dee678e73b09b5fc417f774729d0e12f6ad4570b9089d7f067dfa3c7d20dd",
+    "spec/Spec/V2/Deployment.lean": "f8cbd55a6abe2d58c2bf78ce0c041ae2f3f3e1be30040f50c6379325cf0f14c1"
+  },
+  "stage_seconds": {
+    "gates": 150.9,
+    "inputs": 0.0,
+    "networks": 2.9,
+    "grid": 978.5,
+    "mapreduce": 1763.1,
+    "tables": 0.1
+  },
+  "gates": {
+    "exit": 0,
+    "log_sha256": "664c79e0e39fe64f526621d5ea52f5685e8193c454dbe9ac26094a28abf58724"
+  },
+  "inputs_sha256": {
+    "results/manhattan_links.geojson": "4e8dc2da42032a9dcc14f0057fcebab90dff8ae8078994685eeea286e4850b82",
+    "results/manhattan_zone_nodes.json": "e5509815ccad1e4fc80ddbfacaa686819610772b2fe52c6f9136948d6d2e73e3",
+    "results/manhattan/months/od_demand_2024-12.csv.gz": "0ab4e554d20868e137792134aa90c3abc8124540675a9fb27084e58e4f9bab3a",
+    "results/manhattan/months/calibration_2024-12.json": "a88c253793b7dce179d2a20936a0b1379eee6660323e671678cf6a4ab7ad9be5",
+    "results/manhattan/months/od_demand_2025-02.csv.gz": "f66e1944a1fb46e8231a2f3e9533837ce07c642f4026f5e99e64b5fe451ae8d3",
+    "results/manhattan/months/calibration_2025-02.json": "7c25eca9d6633d8052f44f7fd3ec8d816f2c2c2332920c0125ef970a893b9c59"
+  },
+  "networks": [
+    {
+      "month": "2025-02",
+      "hour": 3,
+      "corridors": 181,
+      "rho_s1": 0.0035
+    },
+    {
+      "month": "2024-12",
+      "hour": 3,
+      "corridors": 181,
+      "rho_s1": 0.0366
+    },
+    {
+      "month": "2024-12",
+      "hour": 8,
+      "corridors": 181,
+      "rho_s1": 1.3979
+    },
+    {
+      "month": "2025-02",
+      "hour": 8,
+      "corridors": 181,
+      "rho_s1": 1.3996
+    },
+    {
+      "month": "2025-02",
+      "hour": 17,
+      "corridors": 181,
+      "rho_s1": 1.1834
+    },
+    {
+      "month": "2024-12",
+      "hour": 17,
+      "corridors": 181,
+      "rho_s1": 1.1815
+    }
+  ],
+  "grid": {
+    "units": 180,
+    "failed": null,
+    "job_seconds": 977.2
+  },
+  "finished": "2026-11-28T22:02:15+00:00"
+}

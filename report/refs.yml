@@ -1,0 +1,95 @@
+fp26stab:
+  type: article
+  title: Stabilizing Performative Feedback Loops with Minimal Model Deployments
+  author: ["Farina, Gabriele", "Perdomo, Juan C."]
+  date: 2026
+  url: https://arxiv.org/abs/2609.14065
+
+pzmh20:
+  type: article
+  title: Performative Prediction
+  author: ["Perdomo, Juan C.", "Zrnic, Tijana", "Mendler-Dünner, Celestine", "Hardt, Moritz"]
+  date: 2020
+  parent:
+    type: proceedings
+    title: International Conference on Machine Learning (ICML)
+
+fp26ogd:
+  type: article
+  title: The Stability of Online Algorithms in Performative Prediction
+  author: ["Farina, Gabriele", "Perdomo, Juan C."]
+  date: 2026
+  url: https://arxiv.org/abs/2602.24207
+
+jlsw20:
+  type: article
+  title: An Improved Cutting Plane Method for Convex Optimization, Convex-Concave Games and its Applications
+  author: ["Jiang, Haotian", "Lee, Yin Tat", "Song, Zhao", "Wong, Sam Chiu-wai"]
+  date: 2020
+  parent:
+    type: proceedings
+    title: ACM Symposium on Theory of Computing (STOC)
+
+mpzh20:
+  type: article
+  title: Stochastic Optimization for Performative Prediction
+  author: ["Mendler-Dünner, Celestine", "Perdomo, Juan C.", "Zrnic, Tijana", "Hardt, Moritz"]
+  date: 2020
+  parent:
+    type: proceedings
+    title: Advances in Neural Information Processing Systems (NeurIPS)
+
+mapreduce:
+  type: article
+  title: "MapReduce: Simplified Data Processing on Large Clusters"
+  author: ["Dean, Jeffrey", "Ghemawat, Sanjay"]
+  date: 2004
+  parent:
+    type: proceedings
+    title: USENIX Symposium on Operating Systems Design and Implementation (OSDI)
+
+tlc:
+  type: web
+  title: TLC Trip Record Data
+  author: NYC Taxi and Limousine Commission
+  date: 2026
+  url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+nysdot:
+  type: web
+  title: Traffic Data Viewer
+  author: New York State Department of Transportation
+  date: 2026
+  url: https://nysdottrafficdata.drakewell.com/publicmultinodemap.asp
+
+c2smart:
+  type: web
+  title: Manhattan Congestion Tracker
+  author: C2SMART Center, NYU Tandon
+  date: 2025
+  url: https://c2smart.engineering.nyu.edu/manhattan-congestion-tracker/
+
+osm:
+  type: web
+  title: OpenStreetMap
+  author: OpenStreetMap contributors
+  date: 2026
+  url: https://www.openstreetmap.org
+
+lean:
+  type: article
+  title: "The Lean 4 Theorem Prover and Programming Language"
+  author: ["de Moura, Leonardo", "Ullrich, Sebastian"]
+  date: 2021
+  parent:
+    type: proceedings
+    title: Automated Deduction (CADE 28)
+
+aeneas:
+  type: article
+  title: "Aeneas: Rust Verification by Functional Translation"
+  author: ["Ho, Son", "Protzenko, Jonathan"]
+  date: 2022
+  parent:
+    type: periodical
+    title: Proceedings of the ACM on Programming Languages (ICFP)
